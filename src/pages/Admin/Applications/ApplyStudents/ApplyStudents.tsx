@@ -134,6 +134,18 @@ export default function ApplyStudents({
 
   const activeActivityId = activeExam?.id;
 
+  const isActiveExamInFuture = useMemo(() => {
+    if (!activeExam) return false;
+
+    const examDay = new Date(activeExam.date);
+    examDay.setHours(0, 0, 0, 0);
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    return examDay > today;
+  }, [activeExam]);
+
   const { exams: savedExams } = useExamsByActivity(activeActivityId ?? null);
 
   const activityApplications = useMemo(
@@ -782,12 +794,16 @@ export default function ApplyStudents({
                       variant="outline"
                       aria-pressed={isManagingResults}
                       disabled={
-                        !isManagingResults && !approvedApplications.length
+                        !isManagingResults &&
+                        (!approvedApplications.length ||
+                          isActiveExamInFuture)
                       }
                       title={
-                        !approvedApplications.length
-                          ? "Primero debe haber postulaciones aprobadas"
-                          : undefined
+                        isActiveExamInFuture
+                          ? "El examen aún no ha ocurrido"
+                          : !approvedApplications.length
+                            ? "Primero debe haber postulaciones aprobadas"
+                            : undefined
                       }
                       className={`h-11 sm:h-10 ${
                         isManagingResults

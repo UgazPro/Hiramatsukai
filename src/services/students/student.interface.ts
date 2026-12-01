@@ -104,8 +104,9 @@ export interface ISuggestionStudentApplied {
 export interface SuggestedByMartialArt {
     martialArtId: number;
     martialArt: string;
-    lastExamDate: null;
-    postulationRank: PostulationRank;
+    lastExamDate: string | null;
+    currentRank: PostulationRank | null;
+    postulationRank: PostulationRank | null;
     suggested: boolean;
 }
 

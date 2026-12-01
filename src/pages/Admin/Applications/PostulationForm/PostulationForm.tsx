@@ -18,10 +18,9 @@ import {
   useAppliedStudents,
   useCreateAppliedStudent,
 } from "@/hooks/useActivities";
-import { useDojosInfo, useRanks } from "@/hooks/useDojos";
+import { useDojosInfo } from "@/hooks/useDojos";
 import { dateFormatterIntoLong } from "@/helpers/formatter";
 import { ISuggestionStudentApplied } from "@/services/students/student.interface";
-import { IRanks } from "@/services/dojos/dojo.interface";
 import { IAppliedStudent } from "@/services/activities/activity.interface";
 import { useUserData } from "@/helpers/token";
 import { IProfile } from "@/services/profile/profile.interface";
@@ -118,20 +117,11 @@ export default function PostulationForm() {
   const { data: dojo } = useDojosInfo(user.dojo.code || "");
   const { mutateAsync: createPostulation, isPending } =
     useCreateAppliedStudent();
-  const { data: ranks = [] } = useRanks();
 
   const [selectedMartialArtId, setSelectedMartialArtId] = useState<number | null>(null);
   const [selectedStudentIds, setSelectedStudentIds] = useState<Set<number>>(new Set());
 
   const visibleMartialArts = dojo?.dojoMartialArts || [];
-
-  const ranksMap = useMemo(() => {
-    const map = new Map<number, IRanks>();
-    for (const r of ranks) {
-      map.set(Number(r.id), r);
-    }
-    return map;
-  }, [ranks]);
 
   const nextExam = useMemo(() => {
     const sorted = [...upcomingExams].sort((a, b) => {
@@ -378,17 +368,11 @@ export default function PostulationForm() {
                           student.suggestedByMartialArt.find(
                             (ma) =>
                               ma.martialArtId === selectedMartialArtId,
-                          ) as (typeof student.suggestedByMartialArt)[number] & {
-                            lastExamDate: string | null;
-                          } | undefined;
+                          );
                         const postulationRank =
                           targetInfo?.postulationRank;
-                        const hasLastExam =
-                          targetInfo?.lastExamDate ?? null;
                         const currentRank =
-                          hasLastExam && postulationRank
-                            ? ranksMap.get(postulationRank.id - 1) ?? null
-                            : null;
+                          targetInfo?.currentRank ?? null;
                         const currentRankBelt =
                           currentRank?.belt || "";
                         const targetRankBelt =
